@@ -62,14 +62,16 @@ function pointers(name,vars){
 }
 function vector(name,values,vars,old,label=name){
  const pts=pointers(name,vars);
- return '<div class="state-label">'+esc(label)+'</div><div class="state-array">'+values.map((v,i)=>{
+ const stack=/(?:^|[A-Z])stack$/i.test(name);
+ const entries=values.map((value,index)=>({value,index}));
+ return '<div class="state-label">'+esc(label)+'</div><div class="state-array'+(stack?' stack-vertical':'')+'"'+(stack?' role="img" aria-label="'+esc(label)+'，栈顶在上"':'')+'>'+(entries.length?entries.map(({value:v,index:i})=>{
   const names=pts.filter(([,value])=>value===i).map(([key])=>key),changed=Array.isArray(old)&&old[i]!==undefined&&old[i]!==v;
   return `<div class="state-slot">
    <span class="state-index" title="下标">${i}</span>
    <div class="state-cell ${names.length?'pointer ':''}${changed?'changed':''}">${esc(v)}</div>
    ${names.length?`<span class="pointer-name">${esc(names.join(' / '))}</span>`:''}
   </div>`;
- }).join('')+'</div>'+(values.length?'':'<p class="empty">空数组</p>');
+ }).join(''):stack?'<div class="stack-empty">栈空</div>':'')+'</div>'+(values.length||stack?'':'<p class="empty">空数组</p>');
 }
 function matrix(name,values,vars,old,label=name){
  if(!values.length)return '<p class="state-caption">'+esc(label)+' = []</p>';
